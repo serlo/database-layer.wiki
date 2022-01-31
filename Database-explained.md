@@ -1,14 +1,15 @@
 # Uuid
-Every element becomes a uuid. This uuid is used in other tables as id.
+The uuid table holds ids that are used in other tables as id.
 
 ```sql
-select * from uuid limit 5;
+select * from uuid limit 6;
 +----+---------+---------------+
 | id | trashed | discriminator |
 +----+---------+---------------+
 |  1 |       0 | user          |
 |  2 |       0 | user          |
 |  3 |       0 | taxonomyTerm  |
+|  4 |       0 | page          |
 |  5 |       0 | taxonomyTerm  |
 |  6 |       0 | user          |
 +----+---------+---------------+
@@ -31,7 +32,7 @@ select id, taxonomy_id, term_id from term_taxonomy limit 2;
 +----+-------------+---------+
 # Notice the jumping ids in user and term_taxonomy. They correspond to the order in table uuid.
 
-# Possible tables _mutatis mutandis_ to which uuid refers
+# Possible tables mutatis mutandis to which uuid refers
 select distinct discriminator from uuid;
 +----------------+
 | discriminator  |
