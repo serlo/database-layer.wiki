@@ -76,8 +76,8 @@ select distinct name as type_name from type join entity on type.id = entity.type
 +-----------------------------------------+
 ```
 
-# Entity Revision
-Entities can have revisions. Author_id points to an element the user table and repository_id to an entity. 
+## Entity Revision
+Entities have revisions. Author_id points to an element the user table and repository_id to an entity. 
 ```sql
  select id, author_id, repository_id from entity_revision limit 5;
 +------+-----------+---------------+
@@ -92,7 +92,7 @@ Entities can have revisions. Author_id points to an element the user table and r
 ```
 Note: The `current_revision_id` at the `entity` table points to the most recent active revision.
 
-# Entity Revision Fields
+## Entity Revision Fields
 The data of an entity revision are in the entity_revision_field. For example:
 
 ```sql
