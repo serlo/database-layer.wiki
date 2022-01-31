@@ -1,20 +1,35 @@
 # Uuid
-Every element becomes a uuid. This uuid is used in the other tables as id.
+Every element becomes a uuid. This uuid is used in other tables as id.
 
 ```sql
-select * from uuid where id = 1495;
-+------+---------+---------------+
-| id   | trashed | discriminator |
-+------+---------+---------------+
-| 1495 |       0 | entity        |
-+------+---------+---------------+
+select * from uuid limit 5;
++----+---------+---------------+
+| id | trashed | discriminator |
++----+---------+---------------+
+|  1 |       0 | user          |
+|  2 |       0 | user          |
+|  3 |       0 | taxonomyTerm  |
+|  5 |       0 | taxonomyTerm  |
+|  6 |       0 | user          |
++----+---------+---------------+
 
-select id from entity where id = 1495;
-+------+
-| id   |
-+------+
-| 1495 |
-+------+
+select id, email, username from user limit 3;
++----+--------------------+----------+
+| id | email              | username |
++----+--------------------+----------+
+|  1 | example@bla.com    | admin    |
+|  2 | 12297912@localhost | 1229793e |
+|  6 | 12297c59@localhost | 12297c72 |
++----+--------------------+----------+
+
+select id, taxonomy_id, term_id from term_taxonomy limit 2;
++----+-------------+---------+
+| id | taxonomy_id | term_id |
++----+-------------+---------+
+|  3 |           1 |       1 |
+|  5 |           3 |       3 |
++----+-------------+---------+
+# Notice the jumping ids in user and term_taxonomy, that correspond the to the order in table uuid
 
 # Possible tables
 select distinct discriminator from uuid;
