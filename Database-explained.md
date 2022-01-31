@@ -31,7 +31,7 @@ select id, taxonomy_id, term_id from term_taxonomy limit 2;
 +----+-------------+---------+
 # Notice the jumping ids in user and term_taxonomy. They correspond to the order in table uuid.
 
-# Possible tables to which uuid refers
+# Possible tables _mutatis mutandis_ to which uuid refers
 select distinct discriminator from uuid;
 +----------------+
 | discriminator  |
@@ -77,7 +77,7 @@ select distinct name as type_name from type join entity on type.id = entity.type
 ```
 
 ## Entity Revision
-Entities have revisions. Author_id points to an element the user table and repository_id to an entity. 
+Entities have revisions. author_id points to an element in the user table and repository_id to an entity. 
 ```sql
  select id, author_id, repository_id from entity_revision limit 5;
 +------+-----------+---------------+
