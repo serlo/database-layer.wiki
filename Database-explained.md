@@ -29,9 +29,9 @@ select id, taxonomy_id, term_id from term_taxonomy limit 2;
 |  3 |           1 |       1 |
 |  5 |           3 |       3 |
 +----+-------------+---------+
-# Notice the jumping ids in user and term_taxonomy, that correspond the to the order in table uuid
+# Notice the jumping ids in user and term_taxonomy. They correspond to the order in table uuid.
 
-# Possible tables
+# Possible tables to which uuid refers
 select distinct discriminator from uuid;
 +----------------+
 | discriminator  |
