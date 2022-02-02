@@ -91,10 +91,10 @@ Entities have revisions. author_id points to an element in the user table and re
 | 1504 |         6 |          1503 |
 +------+-----------+---------------+
 ```
-Note: The `current_revision_id` at the `entity` table points to the most recent active revision.
+Note: The `current_revision_id` at the `entity` table points to the active ("checked out") revision.
 
 ## Entity Revision Fields
-The data of an entity revision are in the entity_revision_field. For example:
+The data of an entity revision are in the `entity_revision_field` table. For example:
 
 ```sql
 +----+---------+--------------------+------------------------------------------------------------------------------------------...--+
