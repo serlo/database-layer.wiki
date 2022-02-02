@@ -97,11 +97,12 @@ Note: The `current_revision_id` at the `entity` table points to the active ("che
 The data of an entity revision are in the `entity_revision_field` table. For example:
 
 ```sql
+select * from entity_revision_field where entity_revision_id = 1496;
 +----+---------+--------------------+------------------------------------------------------------------------------------------...--+
 | id | field   | entity_revision_id | value                                                                                         |    
 +----+---------+--------------------+-------------------------------------------------------------------------------------------...-+
-|  1 | title   |               1495 | Addition                                                                                      |
-|  2 | content |               1495 | [[{"col":24,"content":"Die **Addition**, umgangssprachlich auch **Plus-Rechnen** genannt, ... |
+|  1 | title   |               1496 | Addition                                                                                      |
+|  2 | content |               1496 | [[{"col":24,"content":"Die **Addition**, umgangssprachlich auch **Plus-Rechnen** genannt, ... |
 +----+---------+--------------------+-------------------------------------------------------------------------------------------...-+
 ```
-See https://de.serlo.org/mathe/1495/addition
+See https://de.serlo.org/mathe/1495/addition (uuid 1496 is an entity revision of uuid 1495)
