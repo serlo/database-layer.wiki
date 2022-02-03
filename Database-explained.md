@@ -106,3 +106,19 @@ select * from entity_revision_field where entity_revision_id = 1496;
 +----+---------+--------------------+-------------------------------------------------------------------------------------------...-+
 ```
 See https://de.serlo.org/mathe/1495/addition (uuid 1496 is an entity revision of uuid 1495)
+
+# Subscription
+At `subscription` table the column `notify_mailman` determines if user are going to receive emails.
+ 
+```
+select * from subscription order by id desc limit 5;
++------+---------+---------+----------------+---------------------+
+| id   | uuid_id | user_id | notify_mailman | date                |
++------+---------+---------+----------------+---------------------+
+| 9478 |   35624 |       6 |              1 | 2022-02-02 14:34:45 |
+| 9477 |   35564 |       1 |              1 | 2020-01-28 19:39:44 |
+| 9476 |   35551 |       1 |              1 | 2019-12-02 21:33:30 |
+| 9475 |    9561 |       1 |              1 | 2019-12-02 11:46:13 |
+| 9474 |   35547 |       1 |              1 | 2019-12-01 20:30:08 |
++------+---------+---------+----------------+---------------------+
+```
