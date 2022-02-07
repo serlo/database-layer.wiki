@@ -108,6 +108,7 @@ select * from entity_revision_field where entity_revision_id = 1496;
 See https://de.serlo.org/mathe/1495/addition (uuid 1496 is an entity revision of uuid 1495)
 
 # Subscription
+User can subscribe to certain elements in order to receive notifications in case of updates.
 At `subscription` table the column `notify_mailman` determines if user are going to receive emails.
  
 ```
