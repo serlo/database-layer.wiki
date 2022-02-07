@@ -122,3 +122,6 @@ select * from subscription order by id desc limit 5;
 | 9474 |   35547 |       1 |              1 | 2019-12-01 20:30:08 |
 +------+---------+---------+----------------+---------------------+
 ```
+Notice that:
+- when you subscribe to an Entity Revision, you subscribe also to the Entity itself.
+- when you subscribe to a Comment Thread, you subscribe also to the Comment itself.
