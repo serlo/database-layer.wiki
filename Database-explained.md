@@ -1,3 +1,14 @@
+# Instance and Language
+Table `instance` store data about the subdomains (like https://*de*.serlo.org or https://*es*.serlo.org), while the `language` table has info about language of the instances. 
+```sql
+SELECT * FROM instance LIMIT 1;
++----+-------------+---------+-----------+
+| id | language_id | name    | subdomain |
++----+-------------+---------+-----------+
+|  1 |           1 | Deutsch | de        |
++----+-------------+---------+-----------+
+```
+
 # Uuid
 The uuid table holds ids that are used in other tables as id.
 
