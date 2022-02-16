@@ -111,7 +111,7 @@ See https://de.serlo.org/mathe/1495/addition (uuid 1496 is an entity revision of
 User can subscribe to certain elements in order to receive notifications in case of updates.
 At `subscription` table the column `notify_mailman` determines if user are going to receive emails.
  
-```
+```sql
 select * from subscription order by id desc limit 5;
 +------+---------+---------+----------------+---------------------+
 | id   | uuid_id | user_id | notify_mailman | date                |
@@ -123,3 +123,71 @@ select * from subscription order by id desc limit 5;
 | 9474 |   35547 |       1 |              1 | 2019-12-01 20:30:08 |
 +------+---------+---------+----------------+---------------------+
 ```
+
+# Event
+There are those types of events:
+```sql
+SELECT * FROM event;
++----+-----------------------------+-------------+
+| id | name                        | description |
++----+-----------------------------+-------------+
+|  1 | taxonomy/term/associate     | NULL        |
+|  2 | taxonomy/term/create        | NULL        |
+|  3 | license/object/set          | NULL        |
+|  4 | entity/create               | NULL        |
+|  5 | entity/revision/add         | NULL        |
+|  6 | entity/revision/checkout    | NULL        |
+|  7 | entity/link/create          | NULL        |
+|  8 | discussion/create           | NULL        |
+|  9 | discussion/comment/create   | NULL        |
+| 10 | uuid/trash                  | NULL        |
+| 11 | entity/revision/reject      | NULL        |
+| 12 | taxonomy/term/update        | NULL        |
+| 13 | uuid/restore                | NULL        |
+| 14 | discussion/comment/archive  | NULL        |
+| 15 | taxonomy/term/parent/change | NULL        |
+| 16 | discussion/restore          | NULL        |
+| 17 | taxonomy/term/dissociate    | NULL        |
+| 18 | entity/link/remove          | NULL        |
++----+-----------------------------+-------------+
+```
+
+## Event Logs
+The actual events are stored in `event_log` table, in which the `event_id` column points to the `event` table, `actor_id` to an user in `user` table.
+```sql
+SELECT log.id, log.actor_id, user.username AS actor_name, log.event_id, event.name AS event_name, uuid.discriminator AS uuid_type FROM event_log log LEFT JOIN user ON log.actor_id = user.id LEFT JOIN event ON event.id = event_id LEFT JOIN uuid ON uuid.id = log.uuid_id ORDER BY log.id limit 1;
++----+----------+------------+----------+-------------------------+--------------+
+| id | actor_id | actor_name | event_id | event_name              | uuid_type    |
++----+----------+------------+----------+-------------------------+--------------+
+|  1 |        6 | 12297c72   |        1 | taxonomy/term/associate | taxonomyTerm |
++----+----------+------------+----------+-------------------------+--------------+
+
+```
+
+## Event Parameters
+Events can have additional information, that is stored in `event_parameter` table.
+```sql
+SELECT ep.id, log_id, name_id, name AS param_name, epu.uuid_id, uuid.discriminator AS uuid_type FROM event_parameter ep JOIN event_parameter_name epn ON name_id = epn.id JOIN event_parameter_uuid epu ON ep.id = epu.event_parameter_id JOIN uuid ON epu.uuid_id = uuid.id limit 1;
++----+--------+---------+------------+---------+-----------+
+| id | log_id | name_id | param_name | uuid_id | uuid_type |
++----+--------+---------+------------+---------+-----------+
+|  1 |      1 |       1 | object     |    1199 | blogPost  |
++----+--------+---------+------------+---------+-----------+
+```
+These are possible keys...
+```sql
+SELECT * FROM event_parameter_name;
++----+------------+
+| id | name       |
++----+------------+
+|  1 | object     |
+|  2 | repository |
+|  3 | parent     |
+|  4 | on         |
+|  5 | discussion |
+|  6 | reason     |
+|  7 | from       |
+|  8 | to         |
++----+------------+
+```
+... that are linked to a) elements in the uuid table according to `event_parameter_uuid` table (like the query example above), and/or b) data in the `event_parameter_string` table (like event parameters of key 'reason').
