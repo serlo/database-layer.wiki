@@ -208,3 +208,18 @@ SELECT * FROM event_parameter_name;
 +----+------------+
 ```
 ... that are linked to a) elements in the uuid table according to `event_parameter_uuid` table (like the query example above), and/or b) data in the `event_parameter_string` table (like event parameters of key 'reason').
+
+# Page
+These are extra pages in the site. Example: https://de.serlo.org/21413/geschichte.
+
+## Page Revisions
+These are versions of the page.
+```sql
+SELECT * FROM page_revision where page_repository_id = 16256 LIMIT 2;
++-------+-----------+--------------------+----------+------------------...-+---------------------+---------+
+| id    | author_id | page_repository_id | title    | content              | date                | trashed |
++-------+-----------+--------------------+----------+------------------...-+---------------------+---------+
+| 16258 |        10 |              16256 | Das Team | [[{"col":24,"cont... | 2014-03-07 00:28:09 |       0 |
+| 16278 |        10 |              16256 | Das Team | [[{"col":24,"cont... | 2014-03-07 09:41:40 |       0 |
++-------+-----------+--------------------+----------+----------------------+---------------------+---------+
+```
