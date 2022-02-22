@@ -41,10 +41,12 @@ select id, taxonomy_id, term_id from term_taxonomy limit 2;
 |  3 |           1 |       1 |
 |  5 |           3 |       3 |
 +----+-------------+---------+
-# Notice the jumping ids in user and term_taxonomy. They correspond to the order in table uuid.
+```
+Notice the jumping ids in user and term_taxonomy. They correspond to the order in table uuid.
 
-# Possible tables mutatis mutandis to which uuid refers
-select distinct discriminator from uuid;
+These are possible tables mutatis mutandis to which uuid refers:
+```sql
+SELECT DISTINCT discriminator FROM uuid;
 +----------------+
 | discriminator  |
 +----------------+
@@ -89,7 +91,8 @@ select distinct name as type_name from type join entity on type.id = entity.type
 ```
 
 ## Entity Revision
-Entities have revisions. author_id points to an element in the user table and repository_id to an entity. 
+Entities have revisions. These are like versions in a document.  
+author_id points to an element in the user table and repository_id to an entity. 
 ```sql
  select id, author_id, repository_id from entity_revision limit 5;
 +------+-----------+---------------+
@@ -138,35 +141,36 @@ select * from subscription order by id desc limit 5;
 # Event
 There are those types of events:
 ```sql
-SELECT * FROM event;
-+----+-----------------------------+-------------+
-| id | name                        | description |
-+----+-----------------------------+-------------+
-|  1 | taxonomy/term/associate     | NULL        |
-|  2 | taxonomy/term/create        | NULL        |
-|  3 | license/object/set          | NULL        |
-|  4 | entity/create               | NULL        |
-|  5 | entity/revision/add         | NULL        |
-|  6 | entity/revision/checkout    | NULL        |
-|  7 | entity/link/create          | NULL        |
-|  8 | discussion/create           | NULL        |
-|  9 | discussion/comment/create   | NULL        |
-| 10 | uuid/trash                  | NULL        |
-| 11 | entity/revision/reject      | NULL        |
-| 12 | taxonomy/term/update        | NULL        |
-| 13 | uuid/restore                | NULL        |
-| 14 | discussion/comment/archive  | NULL        |
-| 15 | taxonomy/term/parent/change | NULL        |
-| 16 | discussion/restore          | NULL        |
-| 17 | taxonomy/term/dissociate    | NULL        |
-| 18 | entity/link/remove          | NULL        |
-+----+-----------------------------+-------------+
+SELECT id, name FROM event;
++----+-----------------------------+
+| id | name                        |
++----+-----------------------------+
+| 14 | discussion/comment/archive  |
+|  9 | discussion/comment/create   |
+|  8 | discussion/create           |
+| 16 | discussion/restore          |
+|  4 | entity/create               |
+|  7 | entity/link/create          |
+| 18 | entity/link/remove          |
+|  5 | entity/revision/add         |
+|  6 | entity/revision/checkout    |
+| 11 | entity/revision/reject      |
+|  3 | license/object/set          |
+|  1 | taxonomy/term/associate     |
+|  2 | taxonomy/term/create        |
+| 17 | taxonomy/term/dissociate    |
+| 15 | taxonomy/term/parent/change |
+| 12 | taxonomy/term/update        |
+| 13 | uuid/restore                |
+| 10 | uuid/trash                  |
++----+-----------------------------+
 ```
 
 ## Event Logs
 The actual events are stored in `event_log` table, in which the `event_id` column points to the `event` table, `actor_id` to an user in `user` table.
 ```sql
-SELECT log.id, log.actor_id, user.username AS actor_name, log.event_id, event.name AS event_name, uuid.discriminator AS uuid_type FROM event_log log LEFT JOIN user ON log.actor_id = user.id LEFT JOIN event ON event.id = event_id LEFT JOIN uuid ON uuid.id = log.uuid_id ORDER BY log.id limit 1;
+SELECT log.id, log.actor_id, user.username AS actor_name, log.event_id, event.name AS event_name, uuid.discriminator AS uuid_type FROM event_log log  
+LEFT JOIN user ON log.actor_id = user.id LEFT JOIN event ON event.id = event_id LEFT JOIN uuid ON uuid.id = log.uuid_id ORDER BY log.id limit 1;
 +----+----------+------------+----------+-------------------------+--------------+
 | id | actor_id | actor_name | event_id | event_name              | uuid_type    |
 +----+----------+------------+----------+-------------------------+--------------+
@@ -178,7 +182,9 @@ SELECT log.id, log.actor_id, user.username AS actor_name, log.event_id, event.na
 ## Event Parameters
 Events can have additional information, that is stored in `event_parameter` table.
 ```sql
-SELECT ep.id, log_id, name_id, name AS param_name, epu.uuid_id, uuid.discriminator AS uuid_type FROM event_parameter ep JOIN event_parameter_name epn ON name_id = epn.id JOIN event_parameter_uuid epu ON ep.id = epu.event_parameter_id JOIN uuid ON epu.uuid_id = uuid.id limit 1;
+SELECT ep.id, log_id, name_id, name AS param_name, epu.uuid_id, uuid.discriminator AS uuid_type FROM event_parameter ep  
+JOIN event_parameter_name epn ON name_id = epn.id JOIN event_parameter_uuid epu ON ep.id = epu.event_parameter_id  
+JOIN uuid ON epu.uuid_id = uuid.id limit 1;
 +----+--------+---------+------------+---------+-----------+
 | id | log_id | name_id | param_name | uuid_id | uuid_type |
 +----+--------+---------+------------+---------+-----------+
