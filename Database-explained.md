@@ -1,5 +1,5 @@
 # Instance and Language
-Table `instance` store data about the subdomains (like https://*de*.serlo.org or https://*es*.serlo.org), while the `language` table has info about language of the instances. 
+Table `instance` stores data about the subdomains (like https://*de*.serlo.org or https://*es*.serlo.org), while the `language` table has info about language of the instances. 
 ```sql
 SELECT * FROM instance LIMIT 1;
 +----+-------------+---------+-----------+
@@ -13,7 +13,7 @@ SELECT * FROM instance LIMIT 1;
 The uuid table holds ids that are used in other tables as id.
 
 ```sql
-select * from uuid limit 6;
+SELECT * FROM uuid LIMIT 6;
 +----+---------+---------------+
 | id | trashed | discriminator |
 +----+---------+---------------+
@@ -25,7 +25,7 @@ select * from uuid limit 6;
 |  6 |       0 | user          |
 +----+---------+---------------+
 
-select id, email, username from user limit 3;
+SELECT id, email, username FROM user LIMIT 3;
 +----+--------------------+----------+
 | id | email              | username |
 +----+--------------------+----------+
@@ -34,7 +34,7 @@ select id, email, username from user limit 3;
 |  6 | 12297c59@localhost | 12297c72 |
 +----+--------------------+----------+
 
-select id, taxonomy_id, term_id from term_taxonomy limit 2;
+SELECT id, taxonomy_id, term_id FROM term_taxonomy LIMIT 2;
 +----+-------------+---------+
 | id | taxonomy_id | term_id |
 +----+-------------+---------+
@@ -42,9 +42,9 @@ select id, taxonomy_id, term_id from term_taxonomy limit 2;
 |  5 |           3 |       3 |
 +----+-------------+---------+
 ```
-Notice the jumping ids in user and term_taxonomy. They correspond to the order in table uuid.
+Notice the jumping ids in `user` and `term_taxonomy`. They correspond to the order in table `uuid`.
 
-These are possible tables mutatis mutandis to which uuid refers:
+These are _mutatis mutandis_ possible tables to which uuid refers:
 ```sql
 SELECT DISTINCT discriminator FROM uuid;
 +----------------+
@@ -60,14 +60,13 @@ SELECT DISTINCT discriminator FROM uuid;
 | taxonomyTerm   |
 | user           |
 +----------------+
-
 ```
 
 # Entity
 
 Entity comprises the following types:
 ```sql
-select distinct name as type_name from type join entity on type.id = entity.type_id;
+SELECT DISTINCT name AS type_name FROM type JOIN entity ON type.id = entity.type_id;
 +-----------------------------------------+
 | type_name                               |
 +-----------------------------------------+
@@ -91,10 +90,10 @@ select distinct name as type_name from type join entity on type.id = entity.type
 ```
 
 ## Entity Revision
-Entities have revisions. These are like versions in a document.  
-author_id points to an element in the user table and repository_id to an entity. 
+Entities have revisions, which are like versions.  
+`author_id` points to an element in the `user` table and `repository_id` to an `entity`. 
 ```sql
- select id, author_id, repository_id from entity_revision limit 5;
+SELECT id, author_id, repository_id FROM entity_revision LIMIT 5;
 +------+-----------+---------------+
 | id   | author_id | repository_id |
 +------+-----------+---------------+
@@ -111,7 +110,7 @@ Note: The `current_revision_id` at the `entity` table points to the active ("che
 The data of an entity revision are in the `entity_revision_field` table. For example:
 
 ```sql
-select * from entity_revision_field where entity_revision_id = 1496;
+SELECT * FROM entity_revision_field WHERE entity_revision_id = 1496;
 +----+---------+--------------------+------------------------------------------------------------------------------------------...--+
 | id | field   | entity_revision_id | value                                                                                         |    
 +----+---------+--------------------+-------------------------------------------------------------------------------------------...-+
@@ -126,7 +125,7 @@ User can subscribe to certain elements in order to receive notifications in case
 At `subscription` table the column `notify_mailman` determines if user are going to receive emails.
  
 ```sql
-select * from subscription order by id desc limit 5;
+SELECT * FROM subscription ORDER BY id DESC LIMIT 5;
 +------+---------+---------+----------------+---------------------+
 | id   | uuid_id | user_id | notify_mailman | date                |
 +------+---------+---------+----------------+---------------------+
@@ -139,7 +138,7 @@ select * from subscription order by id desc limit 5;
 ```
 
 # Event
-There are those types of events:
+There are types of events:
 ```sql
 SELECT id, name FROM event;
 +----+-----------------------------+
@@ -167,10 +166,14 @@ SELECT id, name FROM event;
 ```
 
 ## Event Logs
-The actual events are stored in `event_log` table, in which the `event_id` column points to the `event` table, `actor_id` to an user in `user` table.
+The actual events are stored in `event_log` table, in which the `event_id` column points to the `event` table, `actor_id` to the `user` table.
 ```sql
-SELECT log.id, log.actor_id, user.username AS actor_name, log.event_id, event.name AS event_name, uuid.discriminator AS uuid_type FROM event_log log  
-LEFT JOIN user ON log.actor_id = user.id LEFT JOIN event ON event.id = event_id LEFT JOIN uuid ON uuid.id = log.uuid_id ORDER BY log.id limit 1;
+SELECT log.id, log.actor_id, user.username AS actor_name, log.event_id, event.name AS event_name, uuid.discriminator AS uuid_type  
+FROM event_log log  
+LEFT JOIN user ON log.actor_id = user.id  
+LEFT JOIN event ON event.id = event_id  
+LEFT JOIN uuid ON uuid.id = log.uuid_id  
+ORDER BY log.id limit 1;
 +----+----------+------------+----------+-------------------------+--------------+
 | id | actor_id | actor_name | event_id | event_name              | uuid_type    |
 +----+----------+------------+----------+-------------------------+--------------+
@@ -207,10 +210,10 @@ SELECT * FROM event_parameter_name;
 |  8 | to         |
 +----+------------+
 ```
-... that are linked to a) elements in the uuid table according to `event_parameter_uuid` table (like the query example above), and/or b) data in the `event_parameter_string` table (like event parameters of key 'reason').
+... that are linked to a) elements in the uuid table according to `event_parameter_uuid` table (like the query example above), and/or b) data in the `event_parameter_string` table (V.G. event parameters of key 'reason').
 
 # Page
-These are extra pages in the site. Example: https://de.serlo.org/21413/geschichte.
+These are static pages in the site. Example: https://de.serlo.org/21413/geschichte.
 
 ## Page Revisions
 These are versions of the page.
