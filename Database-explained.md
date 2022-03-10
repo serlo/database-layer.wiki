@@ -173,7 +173,7 @@ FROM event_log log
 LEFT JOIN user ON log.actor_id = user.id  
 LEFT JOIN event ON event.id = event_id  
 LEFT JOIN uuid ON uuid.id = log.uuid_id  
-ORDER BY log.id limit 1;
+ORDER BY log.id LIMIT 1;
 +----+----------+------------+----------+-------------------------+--------------+
 | id | actor_id | actor_name | event_id | event_name              | uuid_type    |
 +----+----------+------------+----------+-------------------------+--------------+
@@ -226,3 +226,37 @@ SELECT * FROM page_revision where page_repository_id = 16256 LIMIT 2;
 | 16278 |        10 |              16256 | Das Team | [[{"col":24,"cont... | 2014-03-07 09:41:40 |       0 |
 +-------+-----------+--------------------+----------+----------------------+---------------------+---------+
 ```
+
+# Taxonomy
+Taxonomy are tree structures that organize where other taxonomies and entities are shown. An entity can be in many taxonomies.
+These are the possible taxonomies types :
+```sql
+SELECT DISTINCT name AS taxonomy_types FROM type JOIN taxonomy ON type.id = type_id;
++-------------------------+
+| taxonomy_types          |
++-------------------------+
+| blog                    |
+| curriculum              |
+| curriculum-topic        |
+| curriculum-topic-folder |
+| forum                   |
+| forum-category          |
+| locale                  |
+| root                    |
+| subject                 |
+| topic                   |
+| topic-folder            |
++-------------------------+
+```
+The `root` is the initial taxonomy that contain children and no parent. It can be seen in the `term_taxonomy` table:
+```sql
+SELECT id, parent_id FROM term_taxonomy LIMIT 3;
++-------+-----------+
+| id    | parent_id |
++-------+-----------+
+|     3 |      null |
+| 23590 |      null |
+|     5 |         3 |
++-------+-----------+
+```
+The taxonomy 5 is child from taxonomy 3 which in its turn doesn't have a parent. 
