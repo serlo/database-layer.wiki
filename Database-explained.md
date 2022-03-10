@@ -30,8 +30,8 @@ SELECT id, email, username FROM user LIMIT 3;
 | id | email              | username |
 +----+--------------------+----------+
 |  1 | example@bla.com    | admin    |
-|  2 | 12297912@localhost | 1229793e |
-|  6 | 12297c59@localhost | 12297c72 |
+|  2 | 12297912@localhost | yolobird |
+|  6 | 12297c59@localhost | kathi    |
 +----+--------------------+----------+
 
 SELECT id, taxonomy_id, term_id FROM term_taxonomy LIMIT 2;
@@ -177,7 +177,7 @@ ORDER BY log.id limit 1;
 +----+----------+------------+----------+-------------------------+--------------+
 | id | actor_id | actor_name | event_id | event_name              | uuid_type    |
 +----+----------+------------+----------+-------------------------+--------------+
-|  1 |        6 | 12297c72   |        1 | taxonomy/term/associate | taxonomyTerm |
+|  1 |        6 | kathi      |        1 | taxonomy/term/associate | taxonomyTerm |
 +----+----------+------------+----------+-------------------------+--------------+
 
 ```
