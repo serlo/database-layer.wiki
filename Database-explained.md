@@ -256,14 +256,14 @@ SELECT id, parent_id FROM term_taxonomy LIMIT 3;
 +-------+-----------+
 | id    | parent_id |
 +-------+-----------+
-|     3 |      null |
+|     3 |           |
  ...
 |     5 |         3 |
 +-------+-----------+
 ```
 The taxonomy 5 is child from taxonomy 3 which in its turn doesn't have a parent. 
 See https://de.serlo.org/3 and https://de.serlo.org/5
-## Term
+## Taxonomy Term
 Term plays the role of a title of the taxonomy.
 ```sql
 SELECT * FROM term LIMIT 5;
@@ -277,13 +277,14 @@ SELECT * FROM term LIMIT 5;
 | 2773 |           1 |   Optik                               |
 +------+-------------+---------------------------------------+
 ```
-In `term_taxonomy` table its description, if existent, is to be found. And the `weitght` column determines its order: the higher the weight, the later is the order in relation to its siblings.
+`term_taxonomy` holds a description of the term, if any.  
+The `weitght` column determines its order: the higher the weight, the later is the order in relation to its siblings.
 ```sql
 SELECT * FROM term_taxonomy LIMIT 5;
 +------+-------------+---------+-----------+-------------...-+--------+
 | id   | taxonomy_id | term_id | parent_id | description     | weight |
 +------+-------------+---------+-----------+-------------...-+--------+
-|    3 |           1 |       1 |      null |                 |   null |
+|    3 |           1 |       1 |           |                 |        |
 |    5 |           3 |       3 |         3 |                 |     27 |
 |    7 |           4 |     927 |      1397 | Artikel und ... |     17 |
 |    8 |           5 |    1223 |         3 |                 |     15 | 
@@ -305,3 +306,18 @@ SELECT * FROM term_taxonomy_entity LIMIT 5;
 +-----+-----------+------------------+----------+
 ```
 The `position` column determines its order: the higher the position, the later is the order in relation to its siblings.
+
+# Comment
+The `uuid_id` tells to which repository (entity or taxonomy) it is a comment of (v.g. https://de.serlo.org/15468).
+If a comment has a `parent_id` it means it is a comment about a comment (v.g. https://de.serlo.org/239769).
+```sql
+SELECT id, uuid_id, parent_id, title, content FROM comment LIMIT 4;
++-------+---------+-----------+---------+--------------------------------------------+
+| id    | uuid_id | parent_id | title   | content                                    |
++-------+---------+-----------+---------+--------------------------------------------+
+| 15468 |       7 |           | Artikel | Hier sind die Artikel aus dem alten Serlo! |
+| 15469 |         |     15468 |         | Bitte neu einsortieren :)                  |
++-------+---------+-----------+---------+--------------------------------------------+
+```
+The `comment_vote` table has info about upvoted comments.
+In `term_taxonomy_comment` table there are additional taxonomies to which a comment belong.
