@@ -79,7 +79,7 @@ SELECT * FROM page_revision where page_repository_id = 16256 LIMIT 2;
 
 ## Entity
 
-Entity comprises the following types:
+Entity comprises the following types (some types, not listed here, are not supported anymore):
 ```sql
 SELECT DISTINCT name AS type_name FROM type JOIN entity ON type.id = entity.type_id;
 +-----------------------------------------+
@@ -91,14 +91,7 @@ SELECT DISTINCT name AS type_name FROM type JOIN entity ON type.id = entity.type
 | course-page                             |
 | event                                   |
 | grouped-text-exercise                   |
-| input-expression-equal-match-challenge  |
-| input-number-exact-match-challenge      |
-| input-string-normalized-match-challenge |
-| math-puzzle                             |
-| multiple-choice-right-answer            |
-| multiple-choice-wrong-answer            |
-| single-choice-right-answer              |
-| single-choice-wrong-answer              |
+...
 | text-exercise                           |
 | text-exercise-group                     |
 | text-solution                           |
