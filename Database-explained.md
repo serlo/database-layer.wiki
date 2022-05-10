@@ -10,6 +10,7 @@ SELECT * FROM instance LIMIT 1;
 ```
 
 # Uuid
+The concept of uuid is very important in Serlo's app.  
 The uuid table holds ids that are used in some other tables as id.
 
 ```sql
@@ -61,10 +62,10 @@ SELECT DISTINCT discriminator FROM uuid;
 | user           |
 +----------------+
 ```
-# Page
+## Page
 These are static pages in the site. Example: https://de.serlo.org/21413/geschichte.
 
-## Page Revisions
+### Page Revisions
 These are versions of the page.
 ```sql
 SELECT * FROM page_revision where page_repository_id = 16256 LIMIT 2;
@@ -76,7 +77,7 @@ SELECT * FROM page_revision where page_repository_id = 16256 LIMIT 2;
 +-------+-----------+--------------------+----------+----------------------+---------------------+---------+
 ```
 
-# Entity
+## Entity
 
 Entity comprises the following types:
 ```sql
@@ -105,7 +106,7 @@ SELECT DISTINCT name AS type_name FROM type JOIN entity ON type.id = entity.type
 +-----------------------------------------+
 ```
 
-## Entity Revision
+### Entity Revision
 Entities have revisions, which are like versions.  
 `author_id` points to an element in the `user` table and `repository_id` to an `entity`. 
 ```sql
@@ -122,7 +123,7 @@ SELECT id, author_id, repository_id FROM entity_revision LIMIT 5;
 ```
 The `current_revision_id` at the `entity` table points to the active ("checked out") revision.
 
-## Entity Revision Fields
+### Entity Revision Fields
 The data of an entity revision are in the `entity_revision_field` table. For example:
 
 ```sql
@@ -135,6 +136,100 @@ SELECT * FROM entity_revision_field WHERE entity_revision_id = 1496;
 +----+---------+--------------------+-------------------------------------------------------------------------------------------...-+
 ```
 See https://de.serlo.org/mathe/1495/addition (uuid 1496 is an entity revision of uuid 1495)
+
+
+## Taxonomy
+Taxonomy are tree structures that organize taxonomies and entities. One entity can be in many taxonomies.
+These are the possible taxonomy types:
+```sql
+SELECT DISTINCT name AS taxonomy_types FROM type JOIN taxonomy ON type.id = type_id;
++-------------------------+
+| taxonomy_types          |
++-------------------------+
+| blog                    |
+| curriculum              |
+| curriculum-topic        |
+| curriculum-topic-folder |
+| forum                   |
+| forum-category          |
+| locale                  |
+| root                    |
+| subject                 |
+| topic                   |
+| topic-folder            |
++-------------------------+
+```
+The `root` is the initial taxonomy that contains children and no parent.
+```sql
+SELECT id, parent_id FROM term_taxonomy LIMIT 3;
++-------+-----------+
+| id    | parent_id |
++-------+-----------+
+|     3 |           |
+ ...
+|     5 |         3 |
++-------+-----------+
+```
+The taxonomy 5 is child from taxonomy 3 which in its turn doesn't have a parent. 
+See https://de.serlo.org/3 and https://de.serlo.org/5
+### Taxonomy Term
+Term plays the role of a title of the taxonomy.
+```sql
+SELECT * FROM term LIMIT 5;
++------+-------------+---------------------------------------+
+| id   | instance_id | name                                  |
++------+-------------+---------------------------------------+
+|  148 |           1 |    zwei Gleichungen mit 2 Unbekannten |
+| 2594 |           1 |   Aufgaben zur Division von Brüchen   |
+| 3660 |           5 |   உவமை அணி                         |
+| 2777 |           1 |   Magnetismus und Elektromagnetismus  |
+| 2773 |           1 |   Optik                               |
++------+-------------+---------------------------------------+
+```
+`term_taxonomy` holds a description of the term, if any.  
+The `weitght` column determines its order: the higher the weight, the later is the order in relation to its siblings.
+```sql
+SELECT * FROM term_taxonomy LIMIT 5;
++------+-------------+---------+-----------+-------------...-+--------+
+| id   | taxonomy_id | term_id | parent_id | description     | weight |
++------+-------------+---------+-----------+-------------...-+--------+
+|    3 |           1 |       1 |           |                 |        |
+|    5 |           3 |       3 |         3 |                 |     27 |
+|    7 |           4 |     927 |      1397 | Artikel und ... |     17 |
+|    8 |           5 |    1223 |         3 |                 |     15 | 
+| 1288 |           4 |       6 |         5 | [[{"col":24 ... |      7 |
++------+-------------+---------+-----------+-------------...-+--------+
+```
+### Entities and Taxonomies
+The relation between entities and taxonomies are established in the `term_taxonomy_entity` table.
+```sql
+SELECT * FROM term_taxonomy_entity LIMIT 5;
++-----+-----------+------------------+----------+
+| id  | entity_id | term_taxonomy_id | position |
++-----+-----------+------------------+----------+
+| 319 |      2131 |                7 |      184 |
+| 345 |      2183 |                7 |      112 |
+| 346 |      2185 |                7 |      113 |
+| 410 |      3089 |             1401 |        2 |
+| 445 |      3473 |             1318 |        4 |
++-----+-----------+------------------+----------+
+```
+The `position` column determines its order: the higher the position, the later is the order in relation to its siblings.
+
+## Comment
+The `uuid_id` tells to which repository (entity or taxonomy) it is a comment of (v.g. https://de.serlo.org/15468).
+If a comment has a `parent_id` it means it is a comment about a comment (v.g. https://de.serlo.org/239769).
+```sql
+SELECT id, uuid_id, parent_id, title, content FROM comment LIMIT 4;
++-------+---------+-----------+---------+--------------------------------------------+
+| id    | uuid_id | parent_id | title   | content                                    |
++-------+---------+-----------+---------+--------------------------------------------+
+| 15468 |       7 |           | Artikel | Hier sind die Artikel aus dem alten Serlo! |
+| 15469 |         |     15468 |         | Bitte neu einsortieren :)                  |
++-------+---------+-----------+---------+--------------------------------------------+
+```
+The `comment_vote` table has info about upvoted comments.
+In `term_taxonomy_comment` table there are additional taxonomies to which a comment belong.
 
 # Subscription
 User can subscribe to certain elements in order to receive notifications in case of updates.
@@ -228,96 +323,3 @@ SELECT * FROM event_parameter_name;
 +----+------------+
 ```
 ... that are linked to a) elements in the uuid table according to `event_parameter_uuid` table (like the query example above), and/or b) data in the `event_parameter_string` table (v.g. event parameters of key 'reason').
-
-# Taxonomy
-Taxonomy are tree structures that organize taxonomies and entities. One entity can be in many taxonomies.
-These are the possible taxonomy types:
-```sql
-SELECT DISTINCT name AS taxonomy_types FROM type JOIN taxonomy ON type.id = type_id;
-+-------------------------+
-| taxonomy_types          |
-+-------------------------+
-| blog                    |
-| curriculum              |
-| curriculum-topic        |
-| curriculum-topic-folder |
-| forum                   |
-| forum-category          |
-| locale                  |
-| root                    |
-| subject                 |
-| topic                   |
-| topic-folder            |
-+-------------------------+
-```
-The `root` is the initial taxonomy that contains children and no parent.
-```sql
-SELECT id, parent_id FROM term_taxonomy LIMIT 3;
-+-------+-----------+
-| id    | parent_id |
-+-------+-----------+
-|     3 |           |
- ...
-|     5 |         3 |
-+-------+-----------+
-```
-The taxonomy 5 is child from taxonomy 3 which in its turn doesn't have a parent. 
-See https://de.serlo.org/3 and https://de.serlo.org/5
-## Taxonomy Term
-Term plays the role of a title of the taxonomy.
-```sql
-SELECT * FROM term LIMIT 5;
-+------+-------------+---------------------------------------+
-| id   | instance_id | name                                  |
-+------+-------------+---------------------------------------+
-|  148 |           1 |    zwei Gleichungen mit 2 Unbekannten |
-| 2594 |           1 |   Aufgaben zur Division von Brüchen   |
-| 3660 |           5 |   உவமை அணி                         |
-| 2777 |           1 |   Magnetismus und Elektromagnetismus  |
-| 2773 |           1 |   Optik                               |
-+------+-------------+---------------------------------------+
-```
-`term_taxonomy` holds a description of the term, if any.  
-The `weitght` column determines its order: the higher the weight, the later is the order in relation to its siblings.
-```sql
-SELECT * FROM term_taxonomy LIMIT 5;
-+------+-------------+---------+-----------+-------------...-+--------+
-| id   | taxonomy_id | term_id | parent_id | description     | weight |
-+------+-------------+---------+-----------+-------------...-+--------+
-|    3 |           1 |       1 |           |                 |        |
-|    5 |           3 |       3 |         3 |                 |     27 |
-|    7 |           4 |     927 |      1397 | Artikel und ... |     17 |
-|    8 |           5 |    1223 |         3 |                 |     15 | 
-| 1288 |           4 |       6 |         5 | [[{"col":24 ... |      7 |
-+------+-------------+---------+-----------+-------------...-+--------+
-```
-## Entities and Taxonomies
-The relation between entities and taxonomies are established in the `term_taxonomy_entity` table.
-```sql
-SELECT * FROM term_taxonomy_entity LIMIT 5;
-+-----+-----------+------------------+----------+
-| id  | entity_id | term_taxonomy_id | position |
-+-----+-----------+------------------+----------+
-| 319 |      2131 |                7 |      184 |
-| 345 |      2183 |                7 |      112 |
-| 346 |      2185 |                7 |      113 |
-| 410 |      3089 |             1401 |        2 |
-| 445 |      3473 |             1318 |        4 |
-+-----+-----------+------------------+----------+
-```
-The `position` column determines its order: the higher the position, the later is the order in relation to its siblings.
-
-# Comment
-The `uuid_id` tells to which repository (entity or taxonomy) it is a comment of (v.g. https://de.serlo.org/15468).
-If a comment has a `parent_id` it means it is a comment about a comment (v.g. https://de.serlo.org/239769).
-```sql
-SELECT id, uuid_id, parent_id, title, content FROM comment LIMIT 4;
-+-------+---------+-----------+---------+--------------------------------------------+
-| id    | uuid_id | parent_id | title   | content                                    |
-+-------+---------+-----------+---------+--------------------------------------------+
-| 15468 |       7 |           | Artikel | Hier sind die Artikel aus dem alten Serlo! |
-| 15469 |         |     15468 |         | Bitte neu einsortieren :)                  |
-+-------+---------+-----------+---------+--------------------------------------------+
-```
-The `comment_vote` table has info about upvoted comments.
-In `term_taxonomy_comment` table there are additional taxonomies to which a comment belong.
