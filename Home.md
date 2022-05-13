@@ -1,6 +1,6 @@
 # Wiki of Database Layer of serlo.org
 
-If you want to understand the database structure, go [here](https://github.com/serlo/serlo.org-database-layer/wiki/Database-explained).
+_If you want to understand the database structure, go [here](https://github.com/serlo/serlo.org-database-layer/wiki/Database-explained)._
 
 ## Basics
 The Database Layer is, as the name indicates, a layer between the API and the database.  
@@ -25,7 +25,7 @@ Once the payload is correct, it calls the corresponding method which in turn giv
 TODO:
 - [ ] explain how it connects to the database
 - [ ] explain operation
-- [ ] explain uuid
+- [ ] give one example in more details
 - [ ] explain events
 - [ ] note on the custom datetime
 
