@@ -11,6 +11,7 @@ SELECT * FROM instance LIMIT 1;
 
 # Uuid
 The concept of uuid is very important in Serlo's app.  
+You can put any uuid as path in the browser (v.g. [serlo.org/1](https://de.serlo.org/1) or [serlo.org/1386](https://de.serlo.org/1386)) and it will show one resource, like a user profile or an article, unless it is trashed.  
 The uuid table holds ids that are used in some other tables as id.
 
 ```sql
@@ -242,7 +243,7 @@ SELECT * FROM subscription ORDER BY id DESC LIMIT 5;
 ```
 
 # Event
-There are types of events:
+These are types of events:
 ```sql
 SELECT name FROM event;
 +-----------------------------+
